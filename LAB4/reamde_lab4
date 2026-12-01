@@ -1,0 +1,302 @@
+
+# LAB 4 - TRAO ĐỔI KHÓA DIFFIE–HELLMAN VÀ TCP SOCKET
+
+## 1. Thông tin sinh viên
+
+- Họ và tên: Trần Lê Anh Đại
+- MSSV: 1150080007
+- Lớp: 11CNPM1
+- Học phần: An toàn và bảo mật thông tin
+
+## 2. Mục tiêu
+
+- Tìm hiểu giao thức trao đổi khóa Diffie–Hellman.
+- Xây dựng chương trình trao đổi khóa Alice và Bob.
+- Mã hóa và giải mã dữ liệu bằng DES.
+- Xây dựng TCP Socket Server và Client.
+- Bảo mật thông điệp bằng AES-GCM.
+- Xây dựng giao diện Java Swing.
+- Lưu trữ lịch sử thao tác bằng SQL Server.
+
+## 3. Công nghệ sử dụng
+
+- Java JDK 17.
+- Apache NetBeans.
+- Maven.
+- Java Swing.
+- Microsoft SQL Server.
+- Microsoft JDBC Driver 12.8.1.jre11.
+- Diffie–Hellman 2048 bit.
+- DES/CBC/PKCS5Padding.
+- AES/GCM/NoPadding.
+- SHA-256.
+- TCP Socket.
+
+## 4. Cấu trúc project
+
+    LAB4_DHSocket/
+    ├── src/
+    │   ├── main/java/week_04/
+    │   │   ├── CryptoUtil.java
+    │   │   ├── LocalExchange.java
+    │   │   ├── FileTextIO.java
+    │   │   ├── DbConfig.java
+    │   │   ├── HistoryDao.java
+    │   │   ├── SocketProtocol.java
+    │   │   ├── ServerWorker.java
+    │   │   ├── DHForm.java
+    │   │   ├── LabForm.java
+    │   │   ├── frm_Menu.java
+    │   │   ├── frm_Alice.java
+    │   │   ├── frm_Bob.java
+    │   │   ├── frm_DESCS.java
+    │   │   ├── frm_socket_Server.java
+    │   │   ├── frm_socket_Client.java
+    │   │   ├── frm_KetNoiSQL.java
+    │   │   ├── frm_LichSu.java
+    │   │   ├── socket_Server.java
+    │   │   └── socket_Client.java
+    │   └── test/java/Smoke.java
+    ├── 03_SQL_SERVER/
+    │   ├── 01_Tao_CSDL.sql
+    │   └── 02_Tao_User_SQL.sql
+    ├── evidence/
+    │   └── smoke-test.txt
+    ├── evidence_sha256.csv
+    ├── .gitignore
+    ├── pom.xml
+    └── README.md
+
+## 5. Nguyên lý hoạt động
+
+### 5.1. Diffie–Hellman
+
+Alice và Bob thống nhất tham số công khai p và g.
+
+Alice tạo khóa riêng a và khóa công khai:
+
+    A = g^a mod p
+
+Bob tạo khóa riêng b và khóa công khai:
+
+    B = g^b mod p
+
+Sau khi trao đổi khóa công khai:
+
+    Alice: K1 = B^a mod p
+    Bob:   K2 = A^b mod p
+
+Kết quả:
+
+    K1 = K2 = g^(ab) mod p
+
+Bí mật chung được sử dụng để dẫn xuất khóa DES
+hoặc AES thông qua hàm băm SHA-256.
+
+### 5.2. DES
+
+- Khóa: 8 byte.
+- IV: 8 byte ngẫu nhiên.
+- Chế độ: CBC.
+- Padding: PKCS5Padding.
+- Bản mã: Base64.
+
+### 5.3. AES-GCM
+
+- Khóa: 128 bit.
+- IV: 12 byte ngẫu nhiên.
+- Authentication Tag: 128 bit.
+- Sử dụng để mã hóa thông điệp qua TCP Socket.
+
+## 6. Hướng dẫn cài đặt và chạy
+
+### Bước 1: Chuẩn bị môi trường
+
+Cài đặt:
+
+- Java JDK 17.
+- Apache NetBeans.
+- Microsoft SQL Server.
+- SQL Server Management Studio.
+
+### Bước 2: Mở project
+
+1. Tải mã nguồn từ GitHub.
+2. Giải nén project.
+3. Mở Apache NetBeans.
+4. Chọn File > Open Project.
+5. Chọn thư mục LAB4_DHSocket.
+6. Nhấn Shift + F11 để Clean and Build.
+7. Nhấn F6 để chạy chương trình.
+
+Main Class:
+
+    week_04.frm_Menu
+
+Có thể chạy bằng Maven:
+
+    mvn compile exec:java
+
+### Bước 3: Tạo cơ sở dữ liệu
+
+Mở SSMS và thực thi lần lượt:
+
+    03_SQL_SERVER/01_Tao_CSDL.sql
+    03_SQL_SERVER/02_Tao_User_SQL.sql
+
+Bật TCP/IP và SQL Server Authentication.
+Cấu hình cổng SQL Server phù hợp.
+
+Thông tin kết nối mặc định:
+
+| Thông số | Giá trị |
+|---|---|
+| Server | 127.0.0.1 |
+| Port | 14333 |
+| Database | LAB4_DHSocket |
+| Username | lab4_user |
+| Password | Xem script SQL thực hành |
+
+Mật khẩu thực hành chỉ sử dụng trên máy local.
+
+## 7. Các kịch bản thực hành
+
+### Kịch bản 1: Trao đổi khóa Diffie–Hellman
+
+1. Mở giao diện Alice và Bob.
+2. Alice nhấn Generate.
+3. Bob nhấn Generate.
+4. Hai bên nhấn Display.
+5. Hai bên nhấn Make Secret Key.
+6. So sánh fingerprint.
+7. Nhấn Encrypt Secret Key để lưu khóa DES.
+
+Các tệp được tạo:
+
+- A.pub: Khóa công khai Alice.
+- B.pub: Khóa công khai Bob.
+- A.txt: Khóa DES của Alice.
+- B.txt: Khóa DES của Bob.
+
+Kết quả mong đợi:
+Alice và Bob tạo được cùng một bí mật chung.
+
+### Kịch bản 2: Mã hóa và giải mã DES
+
+1. Mở giao diện DESCS.
+2. Nhấn Open Alice's Key.
+3. Nhập nội dung bản rõ.
+4. Nhấn Encrypt.
+5. Nhấn Save to File.
+6. Nhấn Open Bob's Key.
+7. Nhấn Open File.
+8. Nhấn Decrypt.
+
+Kết quả mong đợi:
+Nội dung giải mã trùng với bản rõ ban đầu.
+
+### Kịch bản 3: TCP Socket CLI
+
+1. Chạy socket_Server.java.
+2. Chạy socket_Client.java.
+3. Kết nối đến Server.
+4. Nhập thông điệp cần gửi.
+5. Kiểm tra dữ liệu nhận được.
+6. Nhập exit để thoát.
+
+Kết quả mong đợi:
+Client và Server trao đổi dữ liệu được mã hóa.
+
+### Kịch bản 4: TCP Socket Swing
+
+1. Mở giao diện Socket Server.
+2. Nhập port 12345.
+3. Nhấn Start.
+4. Mở giao diện Socket Client.
+5. Nhập IP 127.0.0.1 và port 12345.
+6. Nhấn Connect.
+7. So sánh fingerprint.
+8. Nhập thông điệp và nhấn Send to Server.
+9. Kiểm tra bản mã và bản rõ tại Server.
+10. Disconnect và Stop.
+
+Kết quả mong đợi:
+Thông điệp được mã hóa bằng AES-GCM
+trước khi truyền qua TCP Socket.
+
+### Kịch bản 5: SQL Server
+
+1. Mở giao diện Kết nối SQL Server.
+2. Nhập thông tin kết nối.
+3. Nhấn Test Connection.
+4. Thực hiện các thao tác mã hóa.
+5. Mở giao diện Xem lịch sử.
+6. Nhấn Tải lại.
+
+Kết quả mong đợi:
+Các sự kiện được lưu vào bảng EventHistory.
+
+## 8. Kết quả kiểm thử
+
+| STT | Nội dung | Trạng thái |
+|---|---|---|
+| 1 | Biên dịch Java bằng javac | PASS |
+| 2 | Trao đổi khóa Diffie–Hellman | PASS |
+| 3 | Mã hóa và giải mã DES | PASS |
+| 4 | TCP Socket và AES-GCM | PASS |
+| 5 | Giao diện Swing thực tế | NOT TESTED |
+| 6 | Maven Clean and Build | NOT TESTED |
+| 7 | Kết nối SQL Server | NOT TESTED |
+| 8 | Lưu lịch sử SQL Server | NOT TESTED |
+
+Kết quả kiểm thử tự động được lưu tại:
+
+    evidence/smoke-test.txt
+
+Mã SHA-256 của minh chứng được lưu tại:
+
+    evidence_sha256.csv
+
+## 9. Một số lỗi và cách khắc phục
+
+| Lỗi | Cách khắc phục |
+|---|---|
+| Port already in use | Đóng Server cũ hoặc đổi port |
+| Connection refused | Kiểm tra Server đã chạy chưa |
+| Login failed | Kiểm tra tài khoản SQL Server |
+| SQL connection timeout | Kiểm tra TCP/IP và port |
+| Chưa có A.pub | Cho Alice Generate trước |
+| Chưa có B.pub | Cho Bob Generate trước |
+| Không tìm thấy khóa DES | Nhấn Encrypt Secret Key |
+| Lỗi Maven dependency | Kiểm tra Internet và Reload Project |
+
+## 10. Lưu ý bảo mật
+
+- Không lưu khóa riêng ra tệp.
+- Không đưa thư mục data_lab4 lên GitHub.
+- Không lưu bản rõ hoặc bí mật chung trong SQL Server.
+- Sử dụng PreparedStatement để hạn chế SQL Injection.
+- DES chỉ phục vụ mục đích học tập.
+- Diffie–Hellman chưa xác thực có nguy cơ MITM.
+- Không sử dụng cấu hình bảo mật của lab cho production.
+
+## 11. Minh chứng thực hành
+
+- Ảnh giao diện menu chính.
+- Ảnh Alice và Bob tạo khóa chung.
+- Ảnh mã hóa và giải mã DES.
+- Ảnh TCP Socket CLI.
+- Ảnh TCP Socket Swing.
+- Ảnh kết nối SQL Server.
+- Ảnh lịch sử thao tác.
+
+Video thực hành: https://youtu.be/tF99VVNQfck
+
+## 12. Kết luận
+
+LAB 4 giúp tìm hiểu giao thức Diffie–Hellman,
+mã hóa đối xứng DES, AES-GCM và lập trình TCP Socket.
+
+Chương trình được xây dựng bằng Java Swing,
+hỗ trợ trao đổi khóa, mã hóa, giải mã,
+truyền dữ liệu và lưu lịch sử bằng SQL Server.
