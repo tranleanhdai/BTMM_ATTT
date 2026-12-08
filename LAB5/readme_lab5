@@ -1,0 +1,235 @@
+# LAB 5 — Hàm băm, Chứng chỉ số và BCrypt
+
+Ứng dụng Java Swing phục vụ học phần **An toàn và bảo mật thông tin**, minh họa các thuật toán băm, kiểm tra toàn vẹn tệp, tạo chứng chỉ số và xác minh mật khẩu.
+
+## Chức năng
+
+| Chức năng | Mô tả |
+| --- | --- |
+| MD5 | Băm văn bản, trả về 32 ký tự HEX |
+| SHA | Tính SHA-1, SHA-256 và SHA-512 |
+| File Hash | Kiểm tra toàn vẹn tệp bằng SHA-256 |
+| X.509 | Tạo chứng chỉ tự ký RSA 2048 bit, SHA256withRSA |
+| BCrypt | Băm và xác minh mật khẩu với salt ngẫu nhiên, cost 12 |
+| SQL Server | Lưu lịch sử, đăng ký và đăng nhập tài khoản |
+
+Ứng dụng gồm 8 cửa sổ: menu chính, MD5, SHA, File Hash, X.509, BCrypt, kết nối SQL Server và lịch sử băm.
+
+## Công nghệ sử dụng
+
+- Java 17
+- Java Swing
+- Maven
+- Microsoft SQL Server và JDBC
+- BouncyCastle
+- jBCrypt
+- JUnit 5
+
+## Cấu trúc project
+
+```text
+LAB5_HamBam/
+├── src/
+│   ├── main/java/week_05/    # Mã nguồn và giao diện
+│   └── test/java/week_05/    # Kiểm thử tự động
+├── 03_SQL_SERVER/           # Script SQL
+├── samples/                 # Tệp dữ liệu mẫu
+├── docs/                    # Báo cáo và ảnh giao diện
+├── dist/                    # JAR chạy sẵn nếu được cung cấp
+├── pom.xml
+├── BUILD.bat
+├── CHAY_PROJECT.bat
+└── README.md
+```
+
+## Yêu cầu môi trường
+
+- JDK 17 trở lên.
+- Maven để biên dịch và kiểm thử.
+- SQL Server nếu sử dụng chức năng lưu lịch sử, đăng ký và đăng nhập.
+- NetBeans hoặc IDE hỗ trợ Java Maven để chỉnh sửa mã nguồn.
+
+Các chức năng băm, kiểm tra tệp, tạo chứng chỉ và Hash/Verify BCrypt có thể chạy khi chưa kết nối SQL Server.
+
+## Cài đặt và chạy
+
+### Chạy từ mã nguồn
+
+Tại thư mục chứa `pom.xml`:
+
+```bash
+mvn clean package
+java -jar target/LAB5_HamBam.jar
+```
+
+### Chạy bản đóng gói
+
+Nếu đã có file JAR trong thư mục `dist`:
+
+```bash
+java -jar dist/LAB5_HamBam.jar
+```
+
+Trên Windows, có thể mở `CHAY_PROJECT.bat`.
+
+> Thư mục `dist` được khai báo trong `.gitignore`. Khi tải source từ GitHub, hãy build bằng Maven nếu chưa có JAR.
+
+### Mở bằng NetBeans
+
+1. Chọn **File → Open Project**.
+2. Chọn thư mục chứa `pom.xml`.
+3. Chọn **Clean and Build**.
+4. Nhấn **F6** để chạy chương trình.
+
+Lớp khởi động:
+
+```java
+week_05.frm_Menu
+```
+
+## Cấu hình SQL Server
+
+### 1. Chuẩn bị dịch vụ
+
+- Bật dịch vụ SQL Server.
+- Bật TCP/IP cho instance đang sử dụng.
+- Cấu hình cổng `14333` theo bài lab.
+- Bật **SQL Server and Windows Authentication mode**.
+- Khởi động lại dịch vụ sau khi thay đổi cấu hình.
+
+### 2. Tạo cơ sở dữ liệu
+
+Trong SSMS, chạy lần lượt bằng tài khoản quản trị:
+
+```text
+03_SQL_SERVER/01_TAO_CSDL.sql
+03_SQL_SERVER/02_TAO_TAI_KHOAN.sql
+```
+
+### 3. Kết nối từ ứng dụng
+
+| Thông số | Giá trị mẫu |
+| --- | --- |
+| Server | `127.0.0.1` |
+| Port | `14333` |
+| Database | `LAB5_HamBam` |
+| Username | `lab5_user` |
+| Password | `LabUser@2026` |
+
+Đây là tài khoản mẫu dùng cho bài thực hành. Nếu tài khoản đã tồn tại, script không thay đổi mật khẩu; cần nhập mật khẩu hiện có.
+
+Bấm **Test Connection** để kiểm tra.
+
+### 4. Kiểm tra dữ liệu
+
+Chạy:
+
+```text
+03_SQL_SERVER/03_KIEM_TRA.sql
+```
+
+Các bảng được sử dụng:
+
+| Bảng | Nội dung |
+| --- | --- |
+| `HashHistory` | Lịch sử băm văn bản và tệp |
+| `PasswordUsers` | Tài khoản và mật khẩu đã băm BCrypt |
+| `CertificateHistory` | Thông tin chứng chỉ và dấu vân tay SHA-256 |
+
+## Hướng dẫn sử dụng
+
+### MD5 và SHA
+
+Nhập văn bản rồi bấm nút băm.
+
+Ví dụ với đầu vào `abc`:
+
+```text
+MD5:
+900150983cd24fb0d6963f7d28e17f72
+
+SHA-256:
+ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad
+```
+
+Thay đổi đầu vào thành `abd` để quan sát sự thay đổi của kết quả.
+
+### Kiểm tra toàn vẹn tệp
+
+1. Chọn `samples/hopdong.txt`.
+2. Bấm **File Hash** để tính SHA-256.
+3. Bấm **Save Hash** để lưu tệp `.sha256`.
+4. Bấm **Verify Hash** để kiểm tra.
+
+Kết quả:
+
+- `MATCH`: nội dung khớp với giá trị băm đã lưu.
+- `MISMATCH`: nội dung khác với thời điểm lưu giá trị băm.
+
+Để thử nghiệm, sửa nội dung tệp rồi bấm **Verify Hash** lại. Không bấm **Save Hash** sau khi sửa nếu muốn so sánh với bản gốc.
+
+### Tạo chứng chỉ X.509
+
+1. Nhập thông tin chủ thể, ví dụ `CN = lab5.local`, `C = VN`.
+2. Bấm **Generate Certificate**.
+3. Bấm **Save Certificate** để xuất PEM với đuôi `.crt` hoặc `.pem`.
+
+Kiểm tra chứng chỉ trên Windows:
+
+```powershell
+certutil -dump lab5_certificate.crt
+```
+
+Chứng chỉ sử dụng RSA 2048 bit và SHA256withRSA. Đây là chứng chỉ tự ký phục vụ thực hành; project không xuất khóa riêng.
+
+### BCrypt
+
+1. Nhập mật khẩu, ví dụ `MatKhau@123`.
+2. Bấm **Hash Password**.
+3. Bấm **Verify Password** để xác minh.
+
+Mỗi lần băm tạo salt mới nên cùng mật khẩu có thể cho các chuỗi hash khác nhau.
+
+Quy định mật khẩu tạo mới:
+
+- Tối thiểu 8 ký tự.
+- Tối đa 72 byte UTF-8.
+- BCrypt cost mặc định: `12`.
+
+Sau khi kết nối SQL Server, có thể sử dụng **Register SQL** và **Login SQL**.
+
+## Kiểm thử
+
+Chạy kiểm thử tự động:
+
+```bash
+mvn test
+```
+
+Kết quả kiểm thử ngày **08/12/2026**:
+
+- 8 test đạt.
+- 0 thất bại.
+- 0 lỗi.
+
+Phạm vi kiểm thử gồm:
+
+- Vector chuẩn MD5, SHA-1, SHA-256 và SHA-512.
+- Văn bản UTF-8 và khoảng trắng.
+- Băm tệp theo khối và phát hiện thay đổi nội dung.
+- Salt BCrypt, xác minh đúng/sai mật khẩu.
+- Chữ ký X.509 và đọc lại PEM.
+- Xử lý trạng thái chưa cấu hình SQL.
+- Khởi tạo 8 form và thực thi nút MD5/SHA.
+
+**Giới hạn:** chưa kiểm thử tích hợp với SQL Server thật do dịch vụ trên máy thực hiện đang dừng. Các thao tác lưu dữ liệu và Register/Login cần được kiểm tra sau khi cấu hình SQL Server.
+
+## Lưu ý
+
+- Hàm băm không phải là mã hóa.
+- MD5 và SHA-1 được sử dụng để minh họa bài học.
+- Phần mật khẩu sử dụng BCrypt, không lưu mật khẩu gốc.
+- Mật khẩu kết nối SQL chỉ được giữ trong bộ nhớ khi ứng dụng chạy.
+- Project phục vụ học tập và thực hành.
+
+link youtube: https://youtu.be/t_qMaiwJqms
